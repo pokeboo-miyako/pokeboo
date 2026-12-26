@@ -126,10 +126,10 @@ const TOP={
  mozuku:`<path d="M-18 4C-19-10-7-17 4-15S21-5 17 7 1 18-7 15-18 10-18 4Z" fill="#3d3014" ${S}/><path d="M-15 3c5-12 9 7 14-4s8 5 15-1M-14 8c6-7 9 5 14-1s8 2 13-2M-11-5C-5-14 3-1 13-7M-8 13c5-5 9 1 15-4M-6-11c5-3 9 4 13 0M-15-1c4-6 8 2 12-3s8 3 16-2" fill="none" stroke="#94793a" stroke-width="1.700" stroke-linecap="round"/><path d="M-5-4 0-7M5 6 9 3" stroke="#e5352b" stroke-width="4" stroke-linecap="round"/>`,
  ooba:at(0,0,-25,leaf('#3f9b45',1.1)),
  pine:[[-8,-7,10],[9,-4,70],[-2,9,-30]].map(([x,y,r])=>at(x,y,r,`<path d="M-9 7-6-7Q0-10 6-7L9 7Q0 11-9 7Z" fill="#ffc928" ${S}/><path d="M-3-6-4 7M3-6 4 7" stroke="#e79c0e" stroke-width="1.500"/>`)).join(''),
- kani:many(15,i=>{const a=i*2.4,d=12*Math.sqrt(i/15);return at(Math.cos(a)*d,Math.sin(a)*d*.8,i*67,`<rect x="-9" y="-2.300" width="18" height="4.600" rx="2" fill="${i%4===1?'#f08a6c':'#fff3e2'}" stroke="${K}" stroke-width="1.100"/>`)}),
+ kani:many(26,i=>{const a=i*2.4,d=13*Math.sqrt((26-i)/26);return at(Math.cos(a)*d,Math.sin(a)*d*.72,i*67,`<path d="M-8 1Q0-4 8 1" fill="none" stroke="${K}" stroke-width="5.200" stroke-linecap="round"/><path d="M-8 1Q0-4 8 1" fill="none" stroke="${i%5===1?'#f39a7e':'#fff3e2'}" stroke-width="3.400" stroke-linecap="round"/>${i%3?'':'<circle r="1.200" cy="-1.500" fill="#e4583f"/>'}`)}),
  paku:at(-5,2,-20,sprig)+at(8,1,25,sprig,.85),
  eda:[[-10,-6,20],[4,-10,-30],[-2,3,60],[11,2,10],[-10,9,-15],[5,12,30]].map(([x,y,r])=>at(x,y,r,`<ellipse rx="7.500" ry="5.600" fill="#8fce4b" ${S}/><path d="M-3-2Q0-4 3-2" fill="none" stroke="#dcf5a8" stroke-width="1.800" stroke-linecap="round"/>`)).join(''),
- namari:`<path d="M-17 4C-18-8-8-14 2-13S19-4 16 7 2 15-7 13-17 10-17 4Z" fill="#fbe6b8" ${S}/>`+[[-7,-4,10],[5,-7,-35],[0,5,20],[10,4,60]].map(([x,y,r])=>at(x,y,r,`<path d="M-7 3-4-4 4-5 7 1 2 5Z" fill="#a9764f" ${S}/><path d="M-3 1 4-1" stroke="#d9ab84" stroke-width="1.500"/>`)).join(''),
+ namari:`<path d="M-18 9C-20 2-13-4-9-8S1-15 7-10 18 1 18 8 9 14 0 14-16 14-18 9Z" fill="#ecd3ab" ${S}/>`+many(24,i=>{const a=i*2.4,d=13*Math.sqrt((i+.5)/24);return at(Math.cos(a)*d,2+Math.sin(a)*d*.68,i*71,`<path d="M-4 1-2-2 3-2 4 1 0 2.500Z" fill="${['#c99a70','#fbeccb','#b07f58','#dcb88f'][i%4]}" stroke="#7d5636" stroke-width=".700"/>`)}),
  gari:[[-9,7],[9,8],[0,1],[-10,-7],[9,-7],[0,-13]].map(([x,y])=>at(x,y,0,`<path d="M0-8 9-4 9 6 0 10-9 6-9-4Z" fill="#f58fa4" ${S}/><path d="M-9-4 0 0 9-4 0-8Z" fill="#ffc3ce" ${S}/><path d="M0 0V10" ${S}/>`)).join(''),
  ume:[[-8,-6],[7,-8],[0,5],[-11,8],[11,7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d8244e" ${S}/><path d="M${x-3} ${y-3}q2-2 4-1" fill="none" stroke="#ff9fb3" stroke-width="1.800" stroke-linecap="round"/>`).join(''),
  nori:[[-8,8],[1,10],[9,7],[-13,2],[13,1],[-4,3],[5,2]].map(([x,y],i)=>at(x,y,i*25,`<ellipse rx="5" ry="4" fill="#f0c878" ${S}/>`)).join('')+[[-7,-6,-14],[7,-7,12],[0,-1,38]].map(([x,y,r])=>at(x,y,r,`<rect x="-7" y="-7" width="14" height="14" rx="1" fill="#1d3326" ${S}/>`)).join(''),
@@ -215,6 +215,6 @@ const start=d=>{try{load(d&&'step'in d?d:JSON.parse(localStorage.getItem(KEY)))}
 spk2();const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
 /* 3Dを読み込む。使えない端末では上の絵のまま動く */
 const js=f=>new Promise((y,n)=>{const e=document.createElement('script');e.src=f;e.onload=y;e.onerror=n;document.body.append(e)});
-(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=d4bebe47');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
+(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=801377d1');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
 }
 </script></body></html>
