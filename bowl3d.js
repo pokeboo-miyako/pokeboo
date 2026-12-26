@@ -37,6 +37,9 @@ const lid=new THREE.Group;lid.position.set(0,1.12,-2.27);plate.add(lid);
  lid.add(mesh(new THREE.BoxGeometry(2.5,.02,.32),paper,0,0,.13));for(const x of[-.78,.78])lid.add(mesh(round(.5,.05,.3,.02),paper,x,.02,4.33));
  const st=tex(512,(c,W)=>{c.clearRect(0,0,W,W);c.fillStyle='#e2436f';c.textAlign='center';c.font='900 82px "Arial Black",Impact,sans-serif';[90,320].forEach(y=>{c.fillText('POKEBOO',W/2,y+40,470);c.fillText('MIYAKO',W/2,y+122,350)});c.globalCompositeOperation='destination-out';const r=rng(77);for(let i=0;i<1500;i++){c.globalAlpha=r()*.8;c.fillRect(r()*W,r()*W,2+r()*7,2)}});
  const s=mesh(new THREE.PlaneGeometry(1.12,1.12),mat('#fff',{map:st,transparent:true,roughness:.9}),0,1.108,2.27,-PI/2);s.castShadow=false;lid.add(s)}
+/* フタの左奥の角に貼る、サイズの丸いシール */
+const szT={},szM=mat('#fff',{transparent:true,roughness:.85}),szS=mesh(new THREE.CircleGeometry(.27,40),szM,-.74,1.109,1.53,-PI/2);szS.castShadow=false;szS.visible=false;lid.add(szS);
+const setSize=z=>{szS.visible=!!z;if(!z)return;szM.map=szT[z]??=tex(256,(c,W)=>{const o=W/2;c.fillStyle='#fff';c.fillRect(0,0,W,W);c.fillStyle='#111';c.beginPath();c.arc(o,o,W*.445,0,7);c.fill();c.fillStyle='#fff';c.font=`900 ${W*.62}px "Arial Black",Arial,"Hiragino Sans",sans-serif`;c.textAlign='center';const m=c.measureText(z);c.fillText(z,o,o+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)});szM.needsUpdate=true};
 let lidT=0;const setLid=t=>{lidT=t;lid.rotation.x=-PI*(1-t)};setLid(0);
 const steel=mat('#d9dcdf',{metalness:.95,roughness:.24,envMapIntensity:1.15,side:2}),pan=new THREE.Group;mixG.add(pan);
 pan.add(lathe([[0,0],[.9,0],[1.35,.2],[1.85,.75],[2.1,1.4],[2.26,1.44],[2.27,1.48],[2.1,1.47],[1.8,.78],[1.3,.24],[.85,.05],[0,.05]],steel));
@@ -56,14 +59,16 @@ const setRice=k=>{riceG.visible=!!k;const b=k==='brown';riceG.children[0].materi
 /* ---- 魚 ---- */
 const stripes=(base,line,w,n)=>tex(128,(c,W)=>{c.fillStyle=base;c.fillRect(0,0,W,W);c.strokeStyle=line;c.lineCap='round';for(let i=0;i<n;i++){c.lineWidth=w;c.beginPath();c.moveTo(-10,i*W/n-10);c.bezierCurveTo(W*.3,i*W/n+22,W*.6,i*W/n-14,W+10,i*W/n+26);c.stroke()}});
 const wet={roughness:.28,envMapIntensity:.7};
-const cubeG=round(.5,.42,.46,.07),tofuG=round(.52,.44,.5,.05),takoG=new THREE.CylinderGeometry(.27,.3,.15,22,1);takoG.userData.keep=1;
+const cubeG=round(.5,.42,.46,.07),tofuG=round(.52,.44,.5,.05),TX=-.15,/* タコ:輪切りをさらに半分にした半月形。切り口は白い身 */
+ takoG=(()=>{const R=.34,Q=.36,h=.085,g=new THREE.CylinderGeometry(R,Q,h*2,20,1,false,0,PI).toNonIndexed(),add=(n,s,v)=>g.setAttribute(n,new THREE.Float32BufferAttribute([...g.attributes[n].array,...v],s)),n=g.attributes.position.count,a=[0,h,-R],b=[0,h,R],c=[0,-h,Q],d=[0,-h,-Q];
+  add('position',3,[a,d,c,a,c,b].flat());add('normal',3,Array(6).fill([-1,0,0]).flat());add('uv',2,[.5,.1,.5,.1,.5,.9,.5,.1,.5,.9,.5,.9]);g.addGroup(n,6,3);g.translate(TX,0,0);return g})();takoG.userData.keep=1;
 const brown=mat('#b9772b',{roughness:.75}),tofu=mat('#fff4da',{roughness:.7}),skin=mat('#8e2f49',wet);
 const flesh=mat('#fff',{...wet,map:tex(128,(c,W)=>{c.fillStyle='#a13a55';c.fillRect(0,0,W,W);c.fillStyle='#fff3ec';c.beginPath();c.arc(64,64,52,0,7);c.fill();c.strokeStyle='#f3d3cd';c.lineWidth=3;for(const r of[20,36]){c.beginPath();c.arc(64,64,r,0,7);c.stroke()}})});
-const FISH={maguro:[cubeG,mat('#fff',{...wet,map:stripes('#b3203f','#d04a62',5,5)})],salmon:[cubeG,mat('#fff',{...wet,map:stripes('#f25a16','#ffb27c',5,5)})],tako:[takoG,[skin,flesh,flesh]],atsuage:[tofuG,[tofu,tofu,brown,brown,tofu,tofu]]};
+const FISH={maguro:[cubeG,mat('#fff',{...wet,map:stripes('#b3203f','#d04a62',5,5)})],salmon:[cubeG,mat('#fff',{...wet,map:stripes('#f25a16','#ffb27c',5,5)})],tako:[takoG,[skin,flesh,flesh,mat('#fff3ec',{roughness:.45,shadowSide:1})]],atsuage:[tofuG,[tofu,tofu,brown,brown,tofu,tofu]]};
 const suck=new THREE.TorusGeometry(.055,.025,6,12);suck.userData.keep=1;const suckM=mat('#f0b9bd',wet);
 
 /* ---- ソース(衣のように魚を包む膜) ---- */
-const SC={shoyu:['#4b2107',.6,[['#ffe3a0',26,5]]],ginger:['#dcd56c',.17,[['#3f9b45',70,5],['#c9ee93',50,5],['#fff3b8',30,6]]],chili:['#b91f0a',.62,[['#fff0c4',26,4]]],mentai:['#ffab93',.5,[['#dd3a26',90,3]]],salt:['#fff2c0',.15,[['#ffffff',80,4],['#e8d3a0',24,5]]],ethnic:['#dca63f',.22,[['#3f9b45',50,7],['#fff27a',16,7]]]};
+const SC={shoyu:['#4b2107',.6,[['#ffe3a0',26,5]]],ginger:['#dcd56c',.17,[['#3f9b45',70,5],['#c9ee93',50,5],['#fff3b8',30,6]]],chili:['#b91f0a',.62,[['#fff0c4',26,4]]],mentai:['#ffab93',.5,[['#dd3a26',90,3]]],salt:['#fff2c0',.15,[['#ffffff',80,4],['#e8d3a0',24,5],['#2a2416',14,3]]],ethnic:['#dca63f',.2,[['#6fb84a',46,3],['#fff4d2',36,3],['#d11c0c',10,3]]]};
 const coatT={},coatM=new THREE.MeshStandardMaterial({transparent:true,depthWrite:false,roughness:.16,envMapIntensity:.9}),blobM=mat('#fff',{roughness:.16,envMapIntensity:.9,transparent:true});
 const setSauce=id=>{if(!id)return;const[c,a,sp]=SC[id];coatT[id]??=tex(256,(x,W)=>{const r=rng(9),col=new THREE.Color(c).getStyle(THREE.SRGBColorSpace).slice(4,-1);x.fillStyle=`rgba(${col},${a*.62})`;x.fillRect(0,0,W,W);for(let i=0;i<34;i++){x.fillStyle=`rgba(${col},${a*.5})`;x.beginPath();x.ellipse(r()*W,r()*W,14+r()*34,10+r()*22,r()*3,0,7);x.fill()}for(const[k,n,s]of sp){x.fillStyle=k;for(let i=0;i<n;i++){x.beginPath();x.ellipse(r()*W,r()*W,s*(.7+r()*.6),s*.75,r()*3,0,7);x.fill()}}});coatM.map=coatT[id];coatM.needsUpdate=true;blobM.color.set(c);blobM.opacity=Math.min(1,a+.3)};
 const blobs=new THREE.Group;mixG.add(blobs);{const r=rng(21),g=new THREE.SphereGeometry(.3,18,12);for(let i=0;i<9;i++){const a=i*2.39996,d=.85*Math.sqrt(i/9),m=mesh(g,blobM,Math.cos(a)*d,1.62-.42*d*d,Math.sin(a)*d);m.scale.set(1+r()*.5,.4,1+r()*.5);m.userData.s=m.scale.clone();blobs.add(m)}}
@@ -85,12 +90,22 @@ const onPlate=i=>{const a=SP.p[i];return[a[0],a[1]+HY,a[2],a[3],a[4],a[5]]};
 /* 薬味:青ネギの輪切りと玉ねぎのスライス。魚に付けて一緒に和える */
 const negiG=new THREE.TorusGeometry(.036,.015,6,12),tamaG=new THREE.TorusGeometry(.13,.017,5,14,2.3);tamaG.scale(1,1,1.7);negiG.userData.keep=tamaG.userData.keep=1;
 const negiM=mat('#fff',{roughness:.35}),tamaM=mat('#fff',{roughness:.22,transparent:true,opacity:.9});
-const bit=(k,L)=>inst(k==='negi'?negiG:tamaG,k==='negi'?negiM:tamaM,L),hue=(k,r)=>k==='negi'?['#2f8f35','#58b63f','#a6d86a'][r()*3|0]:['#fff8ee','#f7ecf0','#efd9e6'][r()*3|0];
-const bitsOn=(id,yaku,seed)=>{const g=new THREE.Group,r=rng(seed*97+5),hy=id==='tako'?.085:.225;for(const k of yaku){const L=[],n=k==='negi'?7:2;for(let i=0;i<n;i++){const f=id==='tako'?0:r()*5|0,u=(r()-.5)*.36,v=(r()-.5)*.32,s=r()<.8?1:-1;L.push(f<3?[u,s*hy,v,PI/2,0,r()*6,.8+r()*.4,hue(k,r)]:f===3?[u,v,s*.245,0,0,r()*6,.8+r()*.4,hue(k,r)]:[s*.265,u,v,0,PI/2,r()*6,.8+r()*.4,hue(k,r)])}g.add(bit(k,L))}return g};
+/* 魚に付いて一緒に和える細かい具。n=切り身1つあたりの数、heap=和える前の山の数 */
+const KIND={negi:{g:negiG,m:negiM,n:7,heap:60,x:-.38,c:['#2f8f35','#58b63f','#a6d86a']},tama:{g:tamaG,m:tamaM,n:2,heap:20,x:.38,c:['#fff8ee','#f7ecf0','#efd9e6']},
+ /* 塩昆布:黒くて細い短冊 */
+ konbu:{g:new THREE.BoxGeometry(.21,.034,.012),m:mat('#fff',{roughness:.5}),n:5,heap:46,x:0,c:['#17150e','#262114','#39331f']},
+ /* パクチーの茎のみじん切りと、細かいにんにく */
+ mince:{g:new THREE.CylinderGeometry(.021,.021,.048,7),m:mat('#fff',{roughness:.35}),n:15,heap:120,x:0,c:['#5da83a','#86c95a','#3f8a2c','#fff4d2','#f4e2ab']},
+ /* 赤唐辛子の輪切り */
+ aka:{g:new THREE.TorusGeometry(.03,.012,6,12),m:mat('#fff',{roughness:.25}),n:3,heap:22,x:0,c:['#d11c0c','#ee3a1a','#b81408']}};
+for(const k in KIND)KIND[k].g.userData.keep=1;
+const EXTRA={salt:['konbu'],ethnic:['mince','aka']};
+const bit=(k,L)=>inst(KIND[k].g,KIND[k].m,L),hue=(k,r)=>{const c=KIND[k].c;return c[r()*c.length|0]};
+const bitsOn=(id,yaku,seed)=>{const g=new THREE.Group,r=rng(seed*97+5),hy=id==='tako'?.095:.225,tk=id==='tako'?.75:1;for(const k of yaku){const L=[],n=KIND[k].n;for(let i=0;i<n;i++){const f=id==='tako'?0:r()*5|0,u=(r()-.5)*.36*tk,v=(r()-.5)*.32,s=r()<.8?1:-1;L.push(f<3?[u,s*hy,v,PI/2,0,r()*6,.8+r()*.4,hue(k,r)]:f===3?[u,v,s*.245,0,0,r()*6,.8+r()*.4,hue(k,r)]:[s*.265,u,v,0,PI/2,r()*6,.8+r()*.4,hue(k,r)])}g.add(bit(k,L))}return g};
 const yakuG=new THREE.Group;mixG.add(yakuG);
-function heapYaku(yaku){while(yakuG.children.length)yakuG.remove(yakuG.children[0]);for(const k of yaku){const r=rng(k==='negi'?41:52),L=[];for(let i=0;i<(k==='negi'?60:20);i++){const a=r()*6.3,d=Math.sqrt(r())*.55,q=k==='negi'?-.38:.38;L.push([Math.cos(a)*d+q,1.76-d*.3+r()*.05,Math.sin(a)*d+.1,PI/2+(r()-.5)*1.2,(r()-.5)*1.2,r()*6,1+r()*.4,hue(k,r)])}const o=bit(k,L);o.userData.k=k;yakuG.add(o)}}
+function heapYaku(yaku){while(yakuG.children.length)yakuG.remove(yakuG.children[0]);for(const k of yaku){const r=rng(k==='negi'?41:k==='tama'?52:60+k.length),L=[];for(let i=0;i<KIND[k].heap;i++){const a=r()*6.3,d=Math.sqrt(r())*(KIND[k].x?.55:.8),q=KIND[k].x;L.push([Math.cos(a)*d+q,1.76-d*.3+r()*.05,Math.sin(a)*d+.1,PI/2+(r()-.5)*1.2,(r()-.5)*1.2,r()*6,1+r()*.4,hue(k,r)])}const o=bit(k,L);o.userData.k=k;yakuG.add(o)}}
 function build(fish,size,coated,home,S,yaku){cubes.forEach(c=>scene.remove(c));cubes=[];SP=spots(size,S);if(!fish.length)return;const n=SP.p.length;
- for(let i=0;i<n;i++){const id=fish[SP.p[i][6]%fish.length],[g,m]=FISH[id],o=new THREE.Group;o.add(mesh(g,m));if(id==='tako')for(let j=0;j<4;j++){const a=j*.5-.7;o.children[0].add(mesh(suck,suckM,Math.cos(a)*.29,0,Math.sin(a)*.29,0,PI/2-a,0))}
+ for(let i=0;i<n;i++){const id=fish[SP.p[i][6]%fish.length],[g,m]=FISH[id],o=new THREE.Group;o.add(mesh(g,m));if(id==='tako')for(let j=0;j<4;j++){const a=j*.5-.7;o.children[0].add(mesh(suck,suckM,Math.cos(a)*.35+TX,0,Math.sin(a)*.35,0,PI/2-a,0))}
   const w=new THREE.Mesh(g,coatM);w.scale.setScalar(1.07);w.visible=coated;o.add(w);const bits=bitsOn(id,yaku,i+1);bits.visible=coated;o.add(bits);o.userData={id,w,bits};lerpTo(o,home==='plate'?onPlate(i):SP.m[i]);o.scale.setScalar(k0);scene.add(o);cubes.push(o)}}
 
 /* ---- トッピング ---- */
@@ -170,10 +185,10 @@ let prev={};
 function sync(q,fresh,v){if(busy)return;const n=MOUND[q.size]?q.size:'M';
  T.forEach(t=>{t.f(1)});T=[];foc.x=view==='mix'?MX:0;HY=HY_OF[q.size]??-.07;riceG.position.y=HY;riceG.scale.set(1+HY*.4,1,1+HY*.4);setRice(q.rice);
  if(fresh==='rice'){const y=HY;tw(.5,t=>{riceG.position.y=y+1.6*(1-bounce(t))})}
- setSauce(q.sauce);const side=q.tops.filter(t=>!OVER[t.id]),S=side.map((_,i)=>sideAt(i,side.length)),yaku=q.yaku||[],home=q.mixed?'plate':'mix',g=[q.fish,n,home,S.map(s=>s.join('/')),yaku].join();if(g!==sig){build(q.fish,n,q.mixed,home,S,yaku);sig=g;if(home==='mix')cubes.forEach((c,i)=>{if(c.userData.id===fresh)drop(c,SP.m[i][1],2.6,(i%12)*.03)})}
+ setSauce(q.sauce);const side=q.tops.filter(t=>!OVER[t.id]),S=side.map((_,i)=>sideAt(i,side.length)),yaku=(q.yaku||[]).concat(EXTRA[q.sauce]||[]),home=q.mixed?'plate':'mix',g=[q.fish,n,home,S.map(s=>s.join('/')),yaku].join();if(g!==sig){build(q.fish,n,q.mixed,home,S,yaku);sig=g;if(home==='mix')cubes.forEach((c,i)=>{if(c.userData.id===fresh)drop(c,SP.m[i][1],2.6,(i%12)*.03)})}
  cubes.forEach(c=>{c.userData.w.visible=c.userData.bits.visible=!!q.mixed;c.userData.bits.scale.setScalar(1)});
- heapYaku(q.fish.length&&!q.mixed&&v==='mix'&&q.step>=3?yaku:[]);yakuG.scale.setScalar(1);yakuG.children.forEach(o=>{if(o.userData.k===fresh)drop(o,0,2)});
- const pour=!q.mixed&&q.sauce&&q.fish.length;blobs.visible=!!pour;blobs.children.forEach(b=>b.scale.copy(b.userData.s));stream.visible=false;
+ heapYaku(q.fish.length&&!q.mixed&&v==='mix'&&q.step>=3?yaku:[]);yakuG.scale.setScalar(1);yakuG.children.forEach(o=>{if(o.userData.k===fresh||fresh==='sauce'&&!KIND[o.userData.k].x)drop(o,0,2)});
+ setSize(q.size);const pour=!q.mixed&&q.sauce&&q.fish.length;blobs.visible=!!pour;blobs.children.forEach(b=>b.scale.copy(b.userData.s));stream.visible=false;
  if(pour&&fresh==='sauce'){tw(.9,t=>{stream.visible=t<1;stream.scale.set(1,Math.min(1,t*3),1);stream.position.y=t<.33?4.3-t*4.5:2.8+(t-.33)*(t>.7?3:0);stream.position.x=Math.cos(t*9)*.5*Math.min(1,t*2);stream.position.z=Math.sin(t*9)*.5});blobs.children.forEach((b,i)=>tw(.35,t=>b.scale.copy(b.userData.s).multiplyScalar(Math.max(.001,out(t))),.28+i*.06))}
  scene.updateMatrixWorld(true);const keep=new Set,cnt={},mid=q.tops.filter(t=>OVER[t.id]&&t.id!=='ooba'&&t.id!=='nori'),mz=side.length?.45:.12;
  q.tops.forEach(t=>{const c=cnt[t.id]=(cnt[t.id]??-1)+1,on=OVER[t.id],mp=on&&t.id!=='ooba'&&t.id!=='nori'?midAt(mid.indexOf(t),mid.length,mz):null,key=t.id+c+(on?[sig,q.rice,HY,mp||side.length+'/'+(t.id==='nori'?mid.length:'')].join():'');keep.add(key);let o=tops.get(key);
