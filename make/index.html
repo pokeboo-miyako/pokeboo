@@ -215,6 +215,6 @@ const start=d=>{try{load(d&&'step'in d?d:JSON.parse(localStorage.getItem(KEY)))}
 spk2();const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
 /* 3Dを読み込む。使えない端末では上の絵のまま動く */
 const js=f=>new Promise((y,n)=>{const e=document.createElement('script');e.src=f;e.onload=y;e.onerror=n;document.body.append(e)});
-(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=2efa48c1');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
+(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=b4b679af');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
 }
 </script></body></html>
