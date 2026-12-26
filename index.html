@@ -76,7 +76,9 @@ const MENU={
  yaku:[{id:'negi',name:'青ネギ'},{id:'tama',name:'玉ねぎ'}],
  tops:[{id:'kyuri',name:'きゅうりナムル',price:80},{id:'takuan',name:'たくあん',price:80},{id:'ktakuan',name:'韓国たくあん',price:80},{id:'mozuku',name:'もずくキムチ',price:80},{id:'ooba',name:'大葉',price:80},{id:'pine',name:'パイン',price:80},
   {id:'kani',name:'カニマヨ',price:150},{id:'paku',name:'パクチー',price:150},{id:'eda',name:'えだ豆',price:150},
-  {id:'namari',name:'なまり節マヨ',price:200},{id:'gari',name:'ガリ',price:200},{id:'ume',name:'カリカリ梅',price:200},{id:'tobiko',name:'とびこ',price:200},{id:'budo',name:'海ぶどう',price:200}]};
+  {id:'namari',name:'なまり節マヨ',price:200},{id:'gari',name:'ガリ',price:200},{id:'ume',name:'カリカリ梅',price:200},{id:'tobiko',name:'とびこ',price:200},{id:'budo',name:'海ぶどう',price:200},
+  /* opt:true は無料の数に入らない、いつも有料のオプション */
+  {id:'nori',name:'海苔とあげ玉',price:60,opt:true}]};
 const MAX_TOPS=16;
 {
 const $=i=>document.getElementById(i),K='#1c1512',yen=n=>'¥'+n.toLocaleString('ja-JP'),by=(k,id)=>MENU[k].find(x=>x.id===id);
@@ -89,7 +91,7 @@ let s=blank(),fresh=null,sure=false,st_=0,B=null,mixing='',spun=false,shut=false
 const load=d=>{if(!d||typeof d!=='object')return;const ok=(k,v)=>MENU[k].some(x=>x.id===v&&!x.sold);
  s={step:Math.min(5,Math.max(0,d.step|0)),size:ok('sizes',d.size)?d.size:null,rice:ok('rice',d.rice)?d.rice:null,fish:(d.fish||[]).filter(f=>ok('fish',f)),sauce:ok('sauce',d.sauce)?d.sauce:null,yaku:Array.isArray(d.yaku)?d.yaku.filter(y=>ok('yaku',y)):blank().yaku,tops:(d.tops||[]).filter(t=>t&&ok('tops',t.id)&&t.slot>=0&&t.slot<MAX_TOPS)};s.mixed=!!d.mixed&&s.fish.length>0&&!!s.sauce;if(s.step===5&&miss()>=0)s.step=miss()};
 const miss=()=>[s.size,s.rice,s.fish.length,s.sauce].findIndex(v=>!v);
-const calc=()=>{const z=by('sizes',s.size);if(!z)return null;const lines=s.tops.map((t,i)=>({...by('tops',t.id),pay:i<z.free?0:by('tops',t.id).price}));return{z,lines,left:Math.max(0,z.free-s.tops.length),total:z.price+lines.reduce((a,l)=>a+l.pay,0)}};
+const calc=()=>{const z=by('sizes',s.size);if(!z)return null;let n=0;const lines=s.tops.map(t=>{const x=by('tops',t.id);return{...x,pay:!x.opt&&n++<z.free?0:x.price}});return{z,lines,left:Math.max(0,z.free-n),total:z.price+lines.reduce((a,l)=>a+l.pay,0)}};
 
 /* ---- 絵 ---- */
 const S=`stroke="${K}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
@@ -116,6 +118,7 @@ const TOP={
  namari:`<path d="M-17 4C-18-8-8-14 2-13S19-4 16 7 2 15-7 13-17 10-17 4Z" fill="#fbe6b8" ${S}/>`+[[-7,-4,10],[5,-7,-35],[0,5,20],[10,4,60]].map(([x,y,r])=>at(x,y,r,`<path d="M-7 3-4-4 4-5 7 1 2 5Z" fill="#a9764f" ${S}/><path d="M-3 1 4-1" stroke="#d9ab84" stroke-width="1.500"/>`)).join(''),
  gari:[[-9,7],[9,8],[0,1],[-10,-7],[9,-7],[0,-13]].map(([x,y])=>at(x,y,0,`<path d="M0-8 9-4 9 6 0 10-9 6-9-4Z" fill="#f58fa4" ${S}/><path d="M-9-4 0 0 9-4 0-8Z" fill="#ffc3ce" ${S}/><path d="M0 0V10" ${S}/>`)).join(''),
  ume:[[-8,-6],[7,-8],[0,5],[-11,8],[11,7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#d8244e" ${S}/><path d="M${x-3} ${y-3}q2-2 4-1" fill="none" stroke="#ff9fb3" stroke-width="1.800" stroke-linecap="round"/>`).join(''),
+ nori:[[-8,8],[1,10],[9,7],[-13,2],[13,1],[-4,3],[5,2]].map(([x,y],i)=>at(x,y,i*25,`<ellipse rx="5" ry="4" fill="#f0c878" ${S}/>`)).join('')+[[-7,-6,-14],[7,-7,12],[0,-1,38]].map(([x,y,r])=>at(x,y,r,`<rect x="-7" y="-7" width="14" height="14" rx="1" fill="#1d3326" ${S}/>`)).join(''),
  tobiko:`<path d="M-17 3C-17-10-7-15 3-14S18-5 16 6 2 15-6 14-17 10-17 3Z" fill="#e85a10" ${S}/>`+(r=>many(46,()=>{const a=r()*6.3,d=Math.sqrt(r())*14;return`<circle cx="${(Math.cos(a)*d).toFixed(1)}" cy="${(Math.sin(a)*d).toFixed(1)}" r="2.100" fill="${r()<.5?'#ff9a2e':'#ff7a1a'}"/>`}))(rng(5)),
  budo:[[-7,0,-25],[6,1,20]].map(([x,y,r])=>at(x,y,r,`<path d="M0-16V16" stroke="#3c8b3f" stroke-width="2"/>`+many(6,i=>`<circle cx="${i%2?-4.500:4.500}" cy="${-13+i*5.200}" r="4.200" fill="#7cc957" ${S}/><circle cx="${i%2?-5.500:3.500}" cy="${-14.500+i*5.200}" r="1.200" fill="#eaffd0"/>`))).join('')};
 const ring_=(x,y,k=1)=>`<circle cx="${x}" cy="${y}" r="${4.6*k}" fill="#e6f7b8" stroke="#3f9b45" stroke-width="${2.8*k}"/>`,arc_=(x,y,r)=>at(x,y,r,'<path d="M-9 4A9.500 9.500 0 0 1 9 4" fill="none" stroke="#1c1512" stroke-width="5.500" stroke-linecap="round"/><path d="M-9 4A9.500 9.500 0 0 1 9 4" fill="none" stroke="#fbeef5" stroke-width="3" stroke-linecap="round"/>');
@@ -139,12 +142,13 @@ const plum=(c,m)=>many(5,i=>`<path transform="rotate(${i*72})" d="M0 0C-20-10-20
 const mon='<path d="M0 60C-50 50-62 6-44-34L-22-14-32-48C-18-62 8-66 26-56L10-26 40-46C56-30 60-8 54 8L22 0 48 24C40 44 20 58 0 60Z" fill="#2f8f46" stroke="#1c1512" stroke-width="2.500" stroke-linejoin="round"/><path d="M0 58C-4 20-4-10 0-44" fill="none" stroke="#a5dc7a" stroke-width="3"/>';
 const decor=many(12,i=>`<path transform="rotate(${i*30})" d="M0 0-46-520H46Z" fill="var(--ray)"/>`)+at(-172,140,-40,mon,.9)+at(186,-60,140,mon,.8)+at(-132,158,10,plum('#f6b4cf','#d83c7c'),.95)+at(-178,176,40,plum('#fff0b8','#f0a020'),.8)+at(184,140,0,plum('#f6b4cf','#d83c7c'),.8);
 function bowl(q,nw){const cl=x=>nw===x?' class="new"':'';
- const over=['tobiko','budo','ooba','paku'],side=q.tops.filter(t=>!over.includes(t.id)),R3=Math.max(3,Math.ceil(side.length/3)),wrap=(t,c)=>`<g${nw===t?' class="new"':''}><g>${c}</g></g>`;
+ const over=['tobiko','budo','ooba','paku','nori'],side=q.tops.filter(t=>!over.includes(t.id)),R3=Math.max(3,Math.ceil(side.length/3)),wrap=(t,c)=>`<g${nw===t?' class="new"':''}><g>${c}</g></g>`;
  const SP=side.map((t,i)=>[72-(i%R3)*144/(R3-1),-76+(i/R3|0)*36]);let f='';
  if(q.fish.length){const r=rng(31),ps=[];for(let a=0;a<7;a++)for(let c=0;c<7;c++){const x=-96+c*32+r()*6,y=-96+a*32+r()*6;if(!SP.some(p=>Math.hypot(p[0]-x,p[1]-y)<32))ps.push([x,y,a*2+c*3])}for(let i=0;i<({S:8,M:12,L:16}[q.size]||12);i++)ps.push([(r()-.5)*120,36+(r()-.5)*70,i]);f=ps.map(([x,y,i])=>{const id=q.fish[i%q.fish.length];return`<g${cl(id)}>${at(x,y,(i*37%30)-15,FISH[id],1.4)}</g>`}).join('')}
  const shiso=t=>wrap(t,(r=>many(22,()=>{const e=r()*4|0,u=(r()-.5)*200,v=88+r()*16,[x,y]=[[u,v],[u,-v],[v,u],[-v,u]][e];return at(x,y,r()*360,`<path d="M-7 1-3-5 4-5 7 0 2 5-4 4Z" fill="#3f9b45" ${S}/>`)}))(rng(8)));
+ const furi=t=>wrap(t,(r=>many(18,i=>{const a=i*2.4,d=60+r()*32;return at(Math.cos(a)*d,20+Math.sin(a)*d*.75,r()*90,i%2?`<rect x="-8" y="-8" width="16" height="16" rx="1" fill="#1d3326" ${S}/>`:`<ellipse rx="6" ry="5" fill="#f0c878" ${S}/>`)}))(rng(19)));
  const yk=q.fish.length&&q.sauce?`<g transform="translate(0 44)">${(q.yaku||[]).map(y=>spk(y==='negi'?41:52,y==='negi'?26:10,()=>y==='negi'?ring_(0,0,.6):`<g transform="scale(.8)">${arc_(0,0,0)}</g>`)).join('')}</g>`:'';
- return`<g>${plate}${q.rice?`<g${cl('rice')}><g>${rice(q.rice==='brown')}</g></g>`:''}${q.tops.filter(t=>t.id==='ooba').map(shiso).join('')}${f}${q.sauce?`<g${cl('sauce')}><g transform="translate(0 44)">${SAUCE[q.sauce]()}</g></g>`:''}${yk}${side.map((t,i)=>wrap(t,at(72-(i%R3)*144/(R3-1),-76+(i/R3|0)*36,0,TOP[t.id],R3>3||side.length>3?1.05:1.6))).join('')}${q.tops.filter(t=>over.includes(t.id)&&t.id!=='ooba').map((t,i,A)=>wrap(t,at((i-(A.length-1)/2)*46,40,0,TOP[t.id],1.7))).join('')}</g>`}
+ return`<g>${plate}${q.rice?`<g${cl('rice')}><g>${rice(q.rice==='brown')}</g></g>`:''}${q.tops.filter(t=>t.id==='ooba').map(shiso).join('')}${f}${q.sauce?`<g${cl('sauce')}><g transform="translate(0 44)">${SAUCE[q.sauce]()}</g></g>`:''}${yk}${side.map((t,i)=>wrap(t,at(72-(i%R3)*144/(R3-1),-76+(i/R3|0)*36,0,TOP[t.id],R3>3||side.length>3?1.05:1.6))).join('')}${q.tops.filter(t=>over.includes(t.id)&&t.id!=='ooba'&&t.id!=='nori').map((t,i,A)=>wrap(t,at((i-(A.length-1)/2)*46,40,0,TOP[t.id],1.7))).join('')}${q.tops.filter(t=>t.id==='nori').map(furi).join('')}</g>`}
 const ico=(c,v=22)=>`<svg viewBox="${-v} ${-v} ${v*2} ${v*2}" aria-hidden="true">${c}</svg>`;
 
 /* ---- 画面 ---- */
@@ -155,7 +159,7 @@ const VIEW=[
  ()=>`<h1>魚を選ぶ</h1><p>組み合わせ自由。何種類選んでも同じ値段です。</p><div class="g">${MENU.fish.map(x=>opt('fish',x,s.fish.includes(x.id),ico(FISH[x.id],17))).join('')}</div>`,
  ()=>`<h1>薬味とソースを選ぶ</h1>${s.sauce&&by('sauce',s.sauce).noYaku?`<p class="wide">薬味とソースは無料です。</p><p class="yk0">${by('sauce',s.sauce).name}は薬味の選択なし</p>`:`<p class="wide">薬味は無料です。いらない方はタップで抜けます。</p><div class="g yk">${MENU.yaku.map(x=>{const on=s.yaku.includes(x.id);return opt('yaku',x,on,ico(YAKU[x.id]),on?'入り（タップで抜く）':'抜き')}).join('')}</div>`}<h2 class="wide">ソース（1種類）</h2><div class="g one sc">${MENU.sauce.map(x=>opt('sauce',x,s.sauce===x.id,ico(`<circle r="21" fill="#d9b878" ${S}/><g transform="scale(.235)">${SAUCE[x.id]()}</g>`))).join('')}</div>`,
  ()=>{const c=calc(),m=c?(c.left?`あと${c.left}種は無料で選べます。`:`無料の${c.z.free}種を選びました。ここからは追加料金です。`):'先にサイズを選ぶと、無料の数が決まります。';
-  return`<h1>トッピングを選ぶ</h1><p aria-live="polite">${m}</p>${[...new Set(MENU.tops.map(t=>t.price))].map(p=>`<h2>${yen(p)}</h2><div class="g three">${MENU.tops.filter(t=>t.price===p).map(t=>{const n=s.tops.filter(q=>q.id===t.id).length;return`<div class="o t ${n?'on':''}"><button class="add" id="top-${t.id}" data-k="top" data-v="${t.id}" ${t.sold?'disabled':''} aria-label="${t.name}を追加">${ico(TOP[t.id],24)}<span><b>${t.name}</b>${t.sold?'<small>品切れ</small>':n>1?`<small>${n}個</small>`:''}</span></button>${n?`<span class="cnt"><button id="less-${t.id}" data-k="less" data-v="${t.id}" aria-label="${t.name}を減らす"><i>−</i></button></span>`:''}</div>`}).join('')}</div>`).join('')}`},
+  return`<h1>トッピングを選ぶ</h1><p aria-live="polite">${m}</p>${[...new Set(MENU.tops.filter(t=>!t.opt).map(t=>t.price)),0].map(p=>`<h2>${p?yen(p):'オプション '+yen(MENU.tops.find(t=>t.opt).price)+'（無料の数には入りません）'}</h2><div class="g three">${MENU.tops.filter(t=>p?!t.opt&&t.price===p:t.opt).map(t=>{const n=s.tops.filter(q=>q.id===t.id).length;return`<div class="o t ${n?'on':''}"><button class="add" id="top-${t.id}" data-k="top" data-v="${t.id}" ${t.sold?'disabled':''} aria-label="${t.name}を追加">${ico(TOP[t.id],24)}<span><b>${t.name}</b>${t.sold?'<small>品切れ</small>':n>1?`<small>${n}個</small>`:''}</span></button>${n?`<span class="cnt"><button id="less-${t.id}" data-k="less" data-v="${t.id}" aria-label="${t.name}を減らす"><i>−</i></button></span>`:''}</div>`}).join('')}</div>`).join('')}`},
  ()=>{const c=calc();return`<h1>完成！</h1><p>シミュレーションです。絵と量はイメージです。</p><div class="tot"><span>合計（税込）</span><b>${yen(c.total)}</b></div><dl><div><dt>サイズ</dt><dd><span>${c.z.id}<em>${yen(c.z.price)}</em></span></dd></div><div><dt>ごはん</dt><dd>${by('rice',s.rice).name} ${c.z.g}g</dd></div><div><dt>魚</dt><dd>${s.fish.map(f=>by('fish',f).name).join('・')}（合計${c.z.g}g）</dd></div><div><dt>ソース</dt><dd>${by('sauce',s.sauce).name}</dd></div>${by('sauce',s.sauce).noYaku?'':`<div><dt>薬味</dt><dd>${MENU.yaku.map(y=>y.name+(s.yaku.includes(y.id)?'':' 抜き')).join('・')}</dd></div>`}<div><dt>トッピング</dt><dd>${c.lines.map(l=>`<span>${l.name}<em>${l.pay?'+'+yen(l.pay):'無料'}</em></span>`).join('')||'なし'}</dd></div></dl>`}];
 /* 選択肢が下に続くときだけ印を出す */
 const more=()=>{const p=$('panel');let m=$('more');if(!m){m=document.createElement('div');m.id='more';m.textContent='▼ 続きあり';m.setAttribute('aria-hidden','true')}if(m.parentNode!==$('bar'))$('bar').append(m);m.hidden=p.scrollHeight-p.clientHeight-p.scrollTop<24};
@@ -193,6 +197,6 @@ const start=d=>{try{load(d&&'step'in d?d:JSON.parse(localStorage.getItem(KEY)))}
 spk2();const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
 /* 3Dを読み込む。使えない端末では上の絵のまま動く */
 const js=f=>new Promise((y,n)=>{const e=document.createElement('script');e.src=f;e.onload=y;e.onerror=n;document.body.append(e)});
-(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=47f49812');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
+(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=6425cc87');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
 }
 </script></body></html>
