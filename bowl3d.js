@@ -68,7 +68,7 @@ const FISH={maguro:[cubeG,mat('#fff',{...wet,map:stripes('#b3203f','#d04a62',5,5
 const suck=new THREE.TorusGeometry(.055,.025,6,12);suck.userData.keep=1;const suckM=mat('#f0b9bd',wet);
 
 /* ---- ソース(衣のように魚を包む膜) ---- */
-const SC={shoyu:['#4b2107',.6,[['#ffe3a0',26,5]]],ginger:['#dcd56c',.17,[['#3f9b45',70,5],['#c9ee93',50,5],['#fff3b8',30,6]]],chili:['#b91f0a',.62,[['#fff0c4',26,4]]],mentai:['#ff7a30',.56,[['#e8451c',90,3]]],salt:['#fff2c0',.15,[['#ffffff',80,4],['#e8d3a0',24,5],['#2a2416',14,3]]],ethnic:['#dca63f',.2,[['#6fb84a',46,3],['#fff4d2',36,3],['#d11c0c',10,3]]]};
+const SC={shoyu:['#4b2107',.6,[['#ffe3a0',26,5]]],ginger:['#d3da92',.13,[['#f3f2d0',60,2],['#4d8f36',26,2]]],chili:['#b91f0a',.62,[['#fff0c4',26,4]]],mentai:['#ff7a30',.56,[['#e8451c',90,3]]],salt:['#fff2c0',.15,[['#ffffff',80,4],['#e8d3a0',24,5],['#2a2416',14,3]]],ethnic:['#dca63f',.2,[['#6fb84a',46,3],['#fff4d2',36,3],['#d11c0c',10,3]]]};
 const coatT={},coatM=new THREE.MeshStandardMaterial({transparent:true,depthWrite:false,roughness:.16,envMapIntensity:.9}),blobM=mat('#fff',{roughness:.16,envMapIntensity:.9,transparent:true});
 const setSauce=id=>{if(!id)return;const[c,a,sp]=SC[id];coatT[id]??=tex(256,(x,W)=>{const r=rng(9),col=new THREE.Color(c).getStyle(THREE.SRGBColorSpace).slice(4,-1);x.fillStyle=`rgba(${col},${a*.62})`;x.fillRect(0,0,W,W);for(let i=0;i<34;i++){x.fillStyle=`rgba(${col},${a*.5})`;x.beginPath();x.ellipse(r()*W,r()*W,14+r()*34,10+r()*22,r()*3,0,7);x.fill()}for(const[k,n,s]of sp){x.fillStyle=k;for(let i=0;i<n;i++){x.beginPath();x.ellipse(r()*W,r()*W,s*(.7+r()*.6),s*.75,r()*3,0,7);x.fill()}}});coatM.map=coatT[id];coatM.needsUpdate=true;blobM.color.set(c);blobM.opacity=Math.min(1,a+.3)};
 const blobs=new THREE.Group;mixG.add(blobs);{const r=rng(21),g=new THREE.SphereGeometry(.3,18,12);for(let i=0;i<9;i++){const a=i*2.39996,d=.85*Math.sqrt(i/9),m=mesh(g,blobM,Math.cos(a)*d,1.62-.42*d*d,Math.sin(a)*d);m.scale.set(1+r()*.5,.4,1+r()*.5);m.userData.s=m.scale.clone();blobs.add(m)}}
@@ -96,12 +96,17 @@ const KIND={negi:{g:negiG,m:negiM,n:7,heap:60,x:-.38,c:['#2f8f35','#58b63f','#a6
  konbu:{g:new THREE.BoxGeometry(.21,.034,.012),m:mat('#fff',{roughness:.5}),n:5,heap:46,x:0,c:['#17150e','#262114','#39331f']},
  /* パクチーの茎のみじん切りと、細かいにんにく */
  mince:{g:new THREE.CylinderGeometry(.021,.021,.048,7),m:mat('#fff',{roughness:.35}),n:15,heap:120,x:0,c:['#5da83a','#86c95a','#3f8a2c','#fff4d2','#f4e2ab']},
+ /* コールドジンジャー:ミキサーでつぶれた青ネギ(濃い緑のかけら)と生姜(白〜薄緑の粒)。cl は、かたまって付く具 */
+ leaf:{g:(()=>{const g=new THREE.PlaneGeometry(.185,.08,5,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setXYZ(i,x,y*(.55+.45*Math.sin(i*2.7))+.018*Math.sin(x*40),.02*Math.sin(x*28)+.012*Math.cos(i*1.9))}g.computeVertexNormals();return g})(),m:mat('#fff',{side:2,roughness:.3}),n:17,heap:210,x:0,cl:1,c:['#1d5a22','#2b7328','#17491d','#418a33','#6ea544','#9cc065']},
+ crumb:{g:(()=>{const g=new THREE.IcosahedronGeometry(.031,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.38*Math.sin(x*190+y*130+z*160);p.setXYZ(i,x*k*1.15,y*k,z*k*.75)}g.computeVertexNormals();return g})(),m:mat('#fff',{roughness:.4}),n:24,heap:300,x:0,cl:1,c:['#e9e5bd','#dfe2ae','#cbd592','#efebcf','#b5c573']},
  /* 赤唐辛子の輪切り */
  aka:{g:new THREE.TorusGeometry(.03,.012,6,12),m:mat('#fff',{roughness:.25}),n:3,heap:22,x:0,c:['#d11c0c','#ee3a1a','#b81408']}};
 for(const k in KIND)KIND[k].g.userData.keep=1;
-const EXTRA={salt:['konbu'],ethnic:['mince','aka']};
+const EXTRA={ginger:['leaf','crumb'],salt:['konbu'],ethnic:['mince','aka']};
 const bit=(k,L)=>inst(KIND[k].g,KIND[k].m,L),hue=(k,r)=>{const c=KIND[k].c;return c[r()*c.length|0]};
-const bitsOn=(id,yaku,seed)=>{const g=new THREE.Group,r=rng(seed*97+5),hy=id==='tako'?.095:.225,tk=id==='tako'?.75:1;for(const k of yaku){const L=[],n=KIND[k].n;for(let i=0;i<n;i++){const f=id==='tako'?0:r()*5|0,u=(r()-.5)*.36*tk,v=(r()-.5)*.32,s=r()<.8?1:-1;L.push(f<3?[u,s*hy,v,PI/2,0,r()*6,.8+r()*.4,hue(k,r)]:f===3?[u,v,s*.245,0,0,r()*6,.8+r()*.4,hue(k,r)]:[s*.265,u,v,0,PI/2,r()*6,.8+r()*.4,hue(k,r)])}g.add(bit(k,L))}return g};
+const bitsOn=(id,yaku,seed)=>{const g=new THREE.Group,r=rng(seed*97+5),hy=id==='tako'?.095:.225,tk=id==='tako'?.75:1;for(const k of yaku){const L=[],n=KIND[k].n;if(KIND[k].cl){/* 切り身ごとに3か所のかたまりを決めて、葉と生姜を同じ場所に寄せる */
+  const q=rng(seed*31+3),C=[0,1,2].map(()=>[q()*5|0,(q()-.5)*.34*tk,(q()-.5)*.3*tk,q()<.85?1:-1]);for(let i=0;i<n;i++){const[a,x,y,s]=C[i%3],f=id==='tako'?0:a,d=()=>(r()+r()-1)*.13,lim=id==='tako'?.15:.21,u=Math.max(-lim,Math.min(lim,x+d())),v=Math.max(-lim,Math.min(lim,y+d())),h=.004+r()*.028,t=()=>(r()-.5)*.9,z=.6+r()*.75;L.push(f<3?[u,s*(hy+h-.006),v,PI/2+t(),t(),r()*6,z,hue(k,r)]:f===3?[u,v,s*(.24+h),t(),t(),r()*6,z,hue(k,r)]:[s*(.26+h),u,v,t(),PI/2+t(),r()*6,z,hue(k,r)])}g.add(bit(k,L));continue}
+  for(let i=0;i<n;i++){const f=id==='tako'?0:r()*5|0,u=(r()-.5)*.36*tk,v=(r()-.5)*.32,s=r()<.8?1:-1;L.push(f<3?[u,s*hy,v,PI/2,0,r()*6,.8+r()*.4,hue(k,r)]:f===3?[u,v,s*.245,0,0,r()*6,.8+r()*.4,hue(k,r)]:[s*.265,u,v,0,PI/2,r()*6,.8+r()*.4,hue(k,r)])}g.add(bit(k,L))}return g};
 const yakuG=new THREE.Group;mixG.add(yakuG);
 function heapYaku(yaku){while(yakuG.children.length)yakuG.remove(yakuG.children[0]);for(const k of yaku){const r=rng(k==='negi'?41:k==='tama'?52:60+k.length),L=[];for(let i=0;i<KIND[k].heap;i++){const a=r()*6.3,d=Math.sqrt(r())*(KIND[k].x?.55:.8),q=KIND[k].x;L.push([Math.cos(a)*d+q,1.76-d*.3+r()*.05,Math.sin(a)*d+.1,PI/2+(r()-.5)*1.2,(r()-.5)*1.2,r()*6,1+r()*.4,hue(k,r)])}const o=bit(k,L);o.userData.k=k;yakuG.add(o)}}
 function build(fish,size,coated,home,S,yaku){cubes.forEach(c=>scene.remove(c));cubes=[];SP=spots(size,S);if(!fish.length)return;const n=SP.p.length;
