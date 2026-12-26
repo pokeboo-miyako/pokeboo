@@ -39,6 +39,8 @@ h2{font-size:15px;font-weight:900;margin:16px 0 8px;color:var(--red)}
 .tag{display:inline-block;background:var(--btn);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:1px}
 .hot{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;line-height:1.35;color:var(--red);white-space:nowrap}.o .hot svg,.hot svg{width:54px;height:18px;flex:none}dd .hot{display:inline-flex;margin-left:8px;vertical-align:-3px}
 .local{display:inline-flex;align-items:center;gap:3px;background:#007a8a;color:#fff;font-size:11px;font-weight:700;line-height:1;border-radius:99px;padding:2px 7px 2px 4px;white-space:nowrap}.local svg,.o .local svg{width:13px;height:13px;flex:none;border-radius:50%}.t .local{position:absolute;top:-10px;right:8px;pointer-events:none;z-index:1}.loc:not(.on){border-color:#1a9aaa}dd .nm{flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:3px 6px}dd .nm+em{flex:none}dd .local{flex:none}
+.spicy.su{background:#fff6b8;color:#5b4a00;box-shadow:inset 0 0 0 1.5px #d9b92a}
+.t.on .su.spicy{display:none}
 .spicy{display:inline-flex;align-items:center;gap:2px;background:#d3200f;color:#fff;font-size:11px;font-weight:700;line-height:1;border-radius:6px;padding:3px 5px;white-space:nowrap}.spicy svg,.t .add .spicy svg{width:13px;height:13px;flex:none}.t .spicy{position:absolute;top:8px;right:7px;pointer-events:none}.spicy i{font-style:normal}.t.on .spicy{right:46px}dd .spicy{flex:none}
 #say{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;pointer-events:none;display:flex;justify-content:center}#say[hidden]{display:none}
 #say>div{position:relative;max-width:420px;background:#fff;color:#1c1512;border:2.5px solid #1c1512;border-radius:16px;padding:8px 14px 9px;box-shadow:0 4px 0 #1c1512;font-size:14px;line-height:1.45;font-weight:700;word-break:auto-phrase;transform-origin:50% -12px;animation:pop .38s cubic-bezier(.3,1.6,.5,1) both}
@@ -76,7 +78,7 @@ dl{margin:0;border-top:2px solid var(--ink)}dl div{display:flex;gap:12px;padding
 <script src="sound.js"></script>
 <script>
 /* ===== お店の設定:値段や品切れはここを直します(金額はすべて税込・円) =====
-   ソースの hot は辛さ(星3つ満点、0.5きざみ)。トッピングの spicy:true は「辛い」マーク、local:true は「宮古島特産」マーク(文字は LOCAL_TEXT)。
+   ソースの hot は辛さ(星3つ満点、0.5きざみ)。トッピングの spicy:true は「辛い」マーク、mark:'…' は小さな札、local:true は「宮古島特産」マーク(文字は LOCAL_TEXT)。
    品切れにするには、その行に sold:true を足します。 */
 const MENU={
  sizes:[{id:'S',price:1782,g:120,free:1},{id:'M',price:2106,g:150,free:2},{id:'L',price:2581,g:180,free:3}],
@@ -84,11 +86,11 @@ const MENU={
  fish:[{id:'maguro',name:'マグロ'},{id:'salmon',name:'サーモン'},{id:'tako',name:'タコ'},{id:'atsuage',name:'厚揚げ豆腐'}],
  sauce:[{id:'shoyu',name:'しょうゆガーリック',note:'ニンニクの効いた、王道ソース'},{id:'ginger',noYaku:true,name:'コールドジンジャー',note:'ねぎとしょうがたっぷりの香味オイル',tag:'人気No.1'},{id:'chili',name:'コリアンチリ',hot:.5,note:'コチュジャン入りの甘辛ソース'},{id:'mentai',name:'明太マヨ',hot:2,note:'ハイサイソース入りのピリ辛マヨ'},{id:'salt',name:'アイランドソルト',note:'雪塩とごま油のシンプルソース',tag:'雪塩入り！'},{id:'ethnic',name:'エスニック',hot:1.5,note:'レモン感じるナンプラーのさっぱりソース',more:'パクチー・にんにく・赤唐辛子入り',tag:'パクチー入り'}],
  yaku:[{id:'negi',name:'青ネギ'},{id:'tama',name:'玉ねぎ'}],
- tops:[{id:'kyuri',name:'きゅうりナムル',price:80},{id:'takuan',name:'たくあん',price:80},{id:'ktakuan',name:'韓国たくあん',price:80},{id:'mozuku',name:'もずくキムチ',price:80,local:true,spicy:true},{id:'ooba',name:'大葉',price:80},{id:'pine',name:'パイン',price:80},
+ tops:[{id:'kyuri',name:'きゅうりナムル',price:80},{id:'takuan',name:'たくあん',price:80},{id:'ktakuan',name:'韓国たくあん',price:80,mark:'甘酢漬け'},{id:'mozuku',name:'もずくキムチ',price:80,local:true,spicy:true},{id:'ooba',name:'大葉',price:80},{id:'pine',name:'パイン',price:80},
   {id:'kani',name:'カニマヨ',price:150},{id:'paku',name:'パクチー',price:150},{id:'eda',name:'えだ豆',price:150},
   {id:'namari',name:'なまり節マヨ',price:200,local:true},{id:'gari',name:'ガリ',price:200},{id:'ume',name:'カリカリ梅',price:200},{id:'tobiko',name:'とびこ',price:200},{id:'budo',name:'海ぶどう',price:200,local:true},
   /* opt:true は無料の数に入らない、いつも有料のオプション */
-  {id:'nori',name:'海苔とあげ玉',price:60,opt:true}]};
+  {id:'nori',name:'海苔＆あげ玉',price:60,opt:true}]};
 let said='';
 const LOCAL_TEXT='宮古島特産';
 const MAX_TOPS=16;
@@ -120,7 +122,7 @@ const sprig=`<path d="M0 16C0 8-1 4 0-2M0 6-9 0M0 5 9-1" fill="none" stroke="#2f
 const TOP={
  kyuri:[[-11,-8],[2,-11],[12,-3],[-9,4],[3,1],[-2,12],[12,10]].map(([x,y],i)=>at(x,y,i*40,`<circle r="8.500" fill="#2f7d32" stroke="${K}" stroke-width="1.300"/><circle r="6.900" fill="#d9f0b2"/><circle r="4" fill="#b7de86"/><path d="M-2 0h.1M1-2h.1M1 2h.1" stroke="#f4fbd8" stroke-width="1.800" stroke-linecap="round"/>`)).join(''),
  takuan:[[-6,-9,-30],[7,-9,25],[-9,-2,10],[8,-1,-20],[0,-4,60],[-6,6,-15],[7,7,15],[0,3,-50],[0,10,5]].map(([x,y,r])=>at(x,y,r,`<rect x="-11" y="-2" width="22" height="4" rx="1" fill="#ffd21f" stroke="${K}" stroke-width="1.2"/>`)).join(''),
- ktakuan:[[-9,7],[9,8],[0,1],[-10,-7],[9,-7],[0,-13]].map(([x,y])=>at(x,y,0,`<path d="M0-8 9-4 9 6 0 10-9 6-9-4Z" fill="#ece6d6" ${S}/><path d="M-9-4 0 0 9-4 0-8Z" fill="#fffdf6" ${S}/><path d="M0 0V10" ${S}/>`)).join(''),
+ ktakuan:`<ellipse cy="9" rx="21" ry="9" fill="#f7ee9c" opacity=".85"/>`+[[-9,7],[9,8],[0,1],[-10,-7],[9,-7],[0,-13]].map(([x,y])=>at(x,y,0,`<path d="M0-8 9-4 9 6 0 10-9 6-9-4Z" fill="#e9e6bd" ${S}/><path d="M-9-4 0 0 9-4 0-8Z" fill="#fffdf6" ${S}/><path d="M0 0V10" ${S}/><path d="M-6-.5V4M3 4.500 6 3" stroke="#fff" stroke-width="1.800" stroke-linecap="round" fill="none"/>`)).join(''),
  mozuku:`<path d="M-18 4C-19-10-7-17 4-15S21-5 17 7 1 18-7 15-18 10-18 4Z" fill="#3d3014" ${S}/><path d="M-15 3c5-12 9 7 14-4s8 5 15-1M-14 8c6-7 9 5 14-1s8 2 13-2M-11-5C-5-14 3-1 13-7M-8 13c5-5 9 1 15-4M-6-11c5-3 9 4 13 0M-15-1c4-6 8 2 12-3s8 3 16-2" fill="none" stroke="#94793a" stroke-width="1.700" stroke-linecap="round"/><path d="M-5-4 0-7M5 6 9 3" stroke="#e5352b" stroke-width="4" stroke-linecap="round"/>`,
  ooba:at(0,0,-25,leaf('#3f9b45',1.1)),
  pine:[[-8,-7,10],[9,-4,70],[-2,9,-30]].map(([x,y,r])=>at(x,y,r,`<path d="M-9 7-6-7Q0-10 6-7L9 7Q0 11-9 7Z" fill="#ffc928" ${S}/><path d="M-3-6-4 7M3-6 4 7" stroke="#e79c0e" stroke-width="1.500"/>`)).join(''),
@@ -175,8 +177,8 @@ const VIEW=[
  ()=>`<h1>魚を選ぶ</h1><p>組み合わせ自由。何種類選んでも同じ値段です。</p><div class="g">${MENU.fish.map(x=>opt('fish',x,s.fish.includes(x.id),ico(FISH[x.id],17))).join('')}</div>`,
  ()=>`<h1>薬味とソースを選ぶ</h1>${s.sauce&&by('sauce',s.sauce).noYaku?`<p class="wide">薬味とソースは無料です。</p><p class="yk0">${by('sauce',s.sauce).name}は薬味の選択なし</p>`:`<p class="wide">薬味は無料です。いらない方はタップで抜けます。</p><div class="g yk">${MENU.yaku.map(x=>{const on=s.yaku.includes(x.id);return opt('yaku',x,on,ico(YAKU[x.id]),on?'入り（タップで抜く）':'抜き')}).join('')}</div>`}<h2 class="wide">ソース（1種類）</h2><div class="g one sc">${MENU.sauce.map(x=>opt('sauce',x,s.sauce===x.id,ico(`<circle r="21" fill="#d9b878" ${S}/><g transform="scale(.235)">${SAUCE[x.id]()}</g>`))).join('')}</div>`,
  ()=>{const c=calc(),m=c?(c.left?`あと${c.left}種は無料で選べます。`:`無料の${c.z.free}種を選びました。ここからは追加料金です。`):'先にサイズを選ぶと、無料の数が決まります。';
-  return`<h1>トッピングを選ぶ</h1><p aria-live="polite">${m}</p>${[...new Set(MENU.tops.filter(t=>!t.opt).map(t=>t.price)),0].map(p=>`<h2>${p?yen(p):'オプション '+yen(MENU.tops.find(t=>t.opt).price)+'（無料の数には入りません）'}</h2><div class="g three">${MENU.tops.filter(t=>p?!t.opt&&t.price===p:t.opt).map(t=>{const n=s.tops.filter(q=>q.id===t.id).length;return`<div class="o t ${n?'on':''} ${t.local?'loc':''}">${t.local?LOCAL:''}<button class="add" id="top-${t.id}" data-k="top" data-v="${t.id}" ${t.sold?'disabled':''} aria-label="${t.name}${t.local?`（${LOCAL_TEXT}）`:''}を追加">${ico(TOP[t.id],24)}${t.spicy?SPICY:''}<span><b>${t.name}</b>${t.sold?'<small>品切れ</small>':n>1?`<small>${n}個</small>`:''}</span></button>${n?`<span class="cnt"><button id="less-${t.id}" data-k="less" data-v="${t.id}" aria-label="${t.name}を減らす"><i>−</i></button></span>`:''}</div>`}).join('')}</div>`).join('')}`},
- ()=>{const c=calc();return`<h1>完成！</h1><p>シミュレーションです。絵と量はイメージです。</p><div class="tot"><span>合計（税込）</span><b>${yen(c.total)}</b></div><dl><div><dt>サイズ</dt><dd><span>${c.z.id}<em>${yen(c.z.price)}</em></span></dd></div><div><dt>ごはん</dt><dd>${by('rice',s.rice).name} ${c.z.g}g</dd></div><div><dt>魚</dt><dd>${s.fish.map(f=>by('fish',f).name).join('・')}（合計${c.z.g}g）</dd></div><div><dt>ソース</dt><dd>${by('sauce',s.sauce).name}${hot(by('sauce',s.sauce).hot)}</dd></div>${by('sauce',s.sauce).noYaku?'':`<div><dt>薬味</dt><dd>${MENU.yaku.map(y=>y.name+(s.yaku.includes(y.id)?'':' 抜き')).join('・')}</dd></div>`}<div><dt>トッピング</dt><dd>${c.lines.map(l=>`<span><span class="nm">${l.name}${l.spicy?SPICY:''}${l.local?LOCAL:''}</span><em>${l.pay?'+'+yen(l.pay):'無料'}</em></span>`).join('')||'なし'}</dd></div></dl>`}];
+  return`<h1>トッピングを選ぶ</h1><p aria-live="polite">${m}</p>${[...new Set(MENU.tops.filter(t=>!t.opt).map(t=>t.price)),0].map(p=>`<h2>${p?yen(p):'オプション '+yen(MENU.tops.find(t=>t.opt).price)+'（無料の数には入りません）'}</h2><div class="g three">${MENU.tops.filter(t=>p?!t.opt&&t.price===p:t.opt).map(t=>{const n=s.tops.filter(q=>q.id===t.id).length;return`<div class="o t ${n?'on':''} ${t.local?'loc':''}">${t.local?LOCAL:''}<button class="add" id="top-${t.id}" data-k="top" data-v="${t.id}" ${t.sold?'disabled':''} aria-label="${t.name}${t.local?`（${LOCAL_TEXT}）`:''}を追加">${ico(TOP[t.id],24)}${t.spicy?SPICY:''}${t.mark?`<span class="spicy su">${t.mark}</span>`:''}<span><b>${t.name}</b>${t.sold?'<small>品切れ</small>':n>1?`<small>${n}個</small>`:''}</span></button>${n?`<span class="cnt"><button id="less-${t.id}" data-k="less" data-v="${t.id}" aria-label="${t.name}を減らす"><i>−</i></button></span>`:''}</div>`}).join('')}</div>`).join('')}`},
+ ()=>{const c=calc();return`<h1>完成！</h1><p>シミュレーションです。絵と量はイメージです。</p><div class="tot"><span>合計（税込）</span><b>${yen(c.total)}</b></div><dl><div><dt>サイズ</dt><dd><span>${c.z.id}<em>${yen(c.z.price)}</em></span></dd></div><div><dt>ごはん</dt><dd>${by('rice',s.rice).name} ${c.z.g}g</dd></div><div><dt>魚</dt><dd>${s.fish.map(f=>by('fish',f).name).join('・')}（合計${c.z.g}g）</dd></div><div><dt>ソース</dt><dd>${by('sauce',s.sauce).name}${hot(by('sauce',s.sauce).hot)}</dd></div>${by('sauce',s.sauce).noYaku?'':`<div><dt>薬味</dt><dd>${MENU.yaku.map(y=>y.name+(s.yaku.includes(y.id)?'':' 抜き')).join('・')}</dd></div>`}<div><dt>トッピング</dt><dd>${c.lines.map(l=>`<span><span class="nm">${l.name}${l.spicy?SPICY:''}${l.mark?`<span class="spicy su">${l.mark}</span>`:''}${l.local?LOCAL:''}</span><em>${l.pay?'+'+yen(l.pay):'無料'}</em></span>`).join('')||'なし'}</dd></div></dl>`}];
 /* 選択肢が下に続くときだけ印を出す */
 const more=()=>{const p=$('panel');let m=$('more');if(!m){m=document.createElement('div');m.id='more';m.textContent='▼ 続きあり';m.setAttribute('aria-hidden','true')}if(m.parentNode!==$('bar'))$('bar').append(m);m.hidden=p.scrollHeight-p.clientHeight-p.scrollTop<24};
 $('panel').addEventListener('scroll',more,{passive:true});addEventListener('resize',()=>more());new MutationObserver(()=>requestAnimationFrame(more)).observe($('panel'),{childList:true});
@@ -213,6 +215,6 @@ const start=d=>{try{load(d&&'step'in d?d:JSON.parse(localStorage.getItem(KEY)))}
 spk2();const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
 /* 3Dを読み込む。使えない端末では上の絵のまま動く */
 const js=f=>new Promise((y,n)=>{const e=document.createElement('script');e.src=f;e.onload=y;e.onerror=n;document.body.append(e)});
-(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=4f57c89d');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
+(async()=>{try{await js('three.min.js');await js('bowl3d.js?v=d4bebe47');$('gl3').hidden=false;B=Bowl3D($('gl3'),()=>{snd('grab');if(!spun){spun=true;$('hint').hidden=true}});draw();if(s.step===5)B.spin(true)}catch(e){console.warn(e);B=null;$('gl3').hidden=true;draw()}})();
 }
 </script></body></html>
