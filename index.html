@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>POKEBOO ボウルシミュレーター</title>
-<meta name="description" content="サイズ、魚、ソース、トッピングを選んで、自分だけのポキボウルを3Dで作れるPOKEBOOのシミュレーター"><meta name="theme-color" content="#ffcf33"><meta property="og:title" content="POKEBOO ボウルシミュレーター"><meta property="og:description" content="自分だけのボウルをつくろう！">
+<title>ポキボウルシミュレーター</title>
+<meta name="description" content="サイズ、魚、ソース、トッピングを選んで、自分だけのポキボウルを3Dで作れるPOKEBOOのシミュレーター"><meta name="theme-color" content="#ffcf33"><meta property="og:title" content="ポキボウルシミュレーター"><meta property="og:site_name" content="POKEBOO"><meta property="og:description" content="自分だけのボウルをつくろう！">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@500;700;900&display=swap">
 <style>
@@ -35,7 +35,7 @@ h2{font-size:15px;font-weight:900;margin:16px 0 8px;color:var(--red)}
 .o[aria-pressed=true],.o.on{border-color:var(--ink);background:var(--pick);box-shadow:0 3px 0 var(--ink)}
 .o svg{width:50px;height:50px;flex:none}
 .o b{display:block;font-weight:900;line-height:1.25}.o small{display:block;font-size:13px;color:var(--sub);line-height:1.4}
-.pick .o{flex-direction:column;align-items:flex-start;gap:2px}.pick .o b{font-size:34px;line-height:1}.pick .o strong{font-size:19px;font-weight:900;color:var(--red)}
+.nar{display:none}.nw,.nar{white-space:nowrap}.pick .o{flex-direction:column;align-items:flex-start;gap:2px}.pick .o b{font-size:34px;line-height:1}.pick .o strong{font-size:19px;font-weight:900;color:var(--red)}
 .tag{display:inline-block;background:var(--btn);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:1px}
 .t{padding:0}.t b,p,small{word-break:auto-phrase}.t .add{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:none;border:0;text-align:left;padding:8px 6px 8px 9px;min-height:92px}.t .add svg{width:44px;height:44px}.t b{font-size:14px}
 .t .cnt{position:absolute;right:0;top:0}.t .cnt button{width:44px;height:44px;background:none;border:0;padding:0;display:grid;place-items:center}.t .cnt i{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:900 20px/26px sans-serif;text-align:center}
@@ -55,7 +55,7 @@ dl{margin:0;border-top:2px solid var(--ink)}dl div{display:flex;gap:12px;padding
 @media(max-width:819px) and (min-height:481px){#app{grid-template-rows:minmax(0,66.6%) minmax(0,1fr) auto}#app.fin{grid-template-rows:minmax(0,50%) minmax(0,1fr) auto}
 #panel{padding-bottom:12px}nav{margin-bottom:7px}nav button{min-height:40px;border-bottom-width:3px}#app:not(.fin) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#app:not(.fin) p{font-size:13px;line-height:1.35;margin-bottom:4px}h2{margin:8px 0 4px;font-size:14px;line-height:1.3}p+h2{margin-top:0}
 .g{gap:7px}.o{min-height:52px;padding:5px 9px;border-radius:12px;gap:8px}.o svg{width:38px;height:38px}.o b{font-size:15px}.o small{font-size:12px;line-height:1.3}
-.pick .o{gap:0;padding:5px 8px}.pick .o small{line-height:1.25}.pick .o b{font-size:24px}.pick .o strong{font-size:17px;line-height:1.3}
+.pick .o{gap:0;padding:5px 8px}.nar{display:inline}.pick .o small{line-height:1.25;letter-spacing:-.03em}.pick .o b{font-size:24px}.pick .o strong{font-size:17px;line-height:1.3}
 .wide{display:none}.yk0{min-height:44px;display:grid;place-items:center;margin:0 0 7px!important;border:2px dashed var(--line);border-radius:12px}.yk{margin-bottom:7px}.yk .o{min-height:44px;padding-block:2px}.yk .o small{font-size:11px}.g:has(>[data-k=fish]){grid-template-columns:repeat(4,minmax(0,1fr))}[data-k=fish].o{flex-direction:column;gap:2px;padding:6px 2px;text-align:center}[data-k=fish].o b{font-size:13px}.yk .o svg{width:32px;height:32px}.sc.one{grid-template-columns:repeat(2,minmax(0,1fr))}.sc .o small{display:none}.sc .o b{font-size:13px;word-break:auto-phrase}.sc .tag{margin:1px 0 0;display:table;font-size:11px;padding:0 5px}.sc .o svg{width:27px;height:27px}.sc .o{gap:6px;padding-inline:7px 3px}.sc .o b{letter-spacing:-.03em}
 .t{padding:0}.t .add{min-height:66px;padding:5px 4px 5px 8px;gap:1px}.t .add svg{width:34px;height:34px}.t b{font-size:13px}
 #bar{padding:7px 16px max(7px,env(safe-area-inset-bottom))}#sum b{font-size:24px}#sum small{font-size:12px}.go{min-height:44px;font-size:16px;border-radius:12px}}
@@ -154,7 +154,7 @@ const ico=(c,v=22)=>`<svg viewBox="${-v} ${-v} ${v*2} ${v*2}" aria-hidden="true"
 /* ---- 画面 ---- */
 const opt=(k,x,on,ic,extra='')=>`<button class="o" id="${k}-${x.id}" data-k="${k}" data-v="${x.id}" aria-pressed="${on}" ${x.sold?'disabled':''}>${ic}<span><b>${x.name}${x.tag?`<span class="tag">${x.tag}</span>`:''}</b>${x.note||extra?`<small>${x.sold?'品切れ':x.note||extra}</small>`:''}</span></button>`;
 const VIEW=[
- ()=>`<h1>自分だけのボウルをつくろう！</h1><p class="wide">まずはサイズを選んでください。</p><div class="g three pick">${MENU.sizes.map(z=>`<button class="o" id="size-${z.id}" data-k="size" data-v="${z.id}" aria-pressed="${s.size===z.id}"><b>${z.id}</b><strong>${yen(z.price)}</strong><small>ごはん ${z.g}g<br>魚 ${z.g}g<br>具 ${z.free}種 無料</small></button>`).join('')}</div>`,
+ ()=>`<h1>自分だけのボウルをつくろう！</h1><p class="wide">まずはサイズを選んでください。</p><div class="g three pick">${MENU.sizes.map(z=>`<button class="o" id="size-${z.id}" data-k="size" data-v="${z.id}" aria-pressed="${s.size===z.id}"><b>${z.id}</b><strong>${yen(z.price)}</strong><small><span class="wide">ごはん ${z.g}g<br>魚 ${z.g}g<br></span><span class="nar">ごはん・魚 ${z.g}g<br></span>トッピング <span class="nw">${z.free}種 無料</span></small></button>`).join('')}</div>`,
  ()=>`<h1>ごはんを選ぶ</h1><p>どちらでも同じ値段です。</p><div class="g one">${MENU.rice.map(x=>opt('rice',x,s.rice===x.id,ico(`<g transform="scale(.33)">${rice(x.id==='brown',110,60)}</g>`))).join('')}</div>`,
  ()=>`<h1>魚を選ぶ</h1><p>組み合わせ自由。何種類選んでも同じ値段です。</p><div class="g">${MENU.fish.map(x=>opt('fish',x,s.fish.includes(x.id),ico(FISH[x.id],17))).join('')}</div>`,
  ()=>`<h1>薬味とソースを選ぶ</h1>${s.sauce&&by('sauce',s.sauce).noYaku?`<p class="wide">薬味とソースは無料です。</p><p class="yk0">${by('sauce',s.sauce).name}は薬味の選択なし</p>`:`<p class="wide">薬味は無料です。いらない方はタップで抜けます。</p><div class="g yk">${MENU.yaku.map(x=>{const on=s.yaku.includes(x.id);return opt('yaku',x,on,ico(YAKU[x.id]),on?'入り（タップで抜く）':'抜き')}).join('')}</div>`}<h2 class="wide">ソース（1種類）</h2><div class="g one sc">${MENU.sauce.map(x=>opt('sauce',x,s.sauce===x.id,ico(`<circle r="21" fill="#d9b878" ${S}/><g transform="scale(.235)">${SAUCE[x.id]()}</g>`))).join('')}</div>`,
