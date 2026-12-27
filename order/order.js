@@ -7,9 +7,7 @@ Object.assign(L.D,{
 '絵と量はイメージです。':['Look and amounts are for illustration.','그림과 양은 실제와 다를 수 있습니다.','图像和份量仅供参考。','圖像和份量僅供參考。'],
 '注文する':['Place your order','주문하기','下单','下單'],
 'お名前':['Your name','이름','姓名','姓名'],'ニックネームでOK':['A nickname is fine','닉네임도 괜찮아요','可以用昵称','可以用暱稱'],
-'店内の合言葉':['Shop password','매장 암호','店内暗号','店內暗號'],'店内のPOPに書いてあります':['Written on the sign in the shop','매장 안내판에 적혀 있습니다','写在店内的告示牌上','寫在店內的告示牌上'],
-'試作版では、合言葉は何を入れても進めます。':['In this prototype, any password works.','시험판에서는 아무 암호나 입력해도 됩니다.','试用版中输入任何暗号都可以。','試用版中輸入任何暗號都可以。'],
-'お名前を入れてください':['Please enter your name','이름을 입력하세요','请输入姓名','請輸入姓名'],'合言葉を入れてください':['Please enter the password','암호를 입력하세요','请输入暗号','請輸入暗號'],
+'お名前を入れてください':['Please enter your name','이름을 입력하세요','请输入姓名','請輸入姓名'],
 '注文して印刷':['Order & print','주문하고 인쇄','下单并打印','下單並列印'],
 '注文番号':['Order number','주문 번호','订单号','訂單編號'],'お会計はレジでお願いします。':['Please pay at the register.','계산은 계산대에서 부탁드립니다.','请到收银台付款。','請到櫃檯付款。'],
 '{0}さんのボウル':['{0}’s bowl','{0} 님의 볼','{0}的专属碗','{0}的專屬碗'],
@@ -18,7 +16,7 @@ Object.assign(L.D,{
 'ご感想をお聞かせください':['Tell us what you thought','후기를 들려주세요','欢迎分享您的感受','歡迎分享您的感想']
 });
 const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),yen=n=>'¥'+n.toLocaleString('ja-JP');
-const F={name:'',word:''};let err='',cx=null;
+const F={name:''};let err='',cx=null;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #trial{position:absolute;left:0;right:0;top:0;z-index:4;pointer-events:none;background:#1c1512;color:#fff;text-align:center;font-size:12px;font-weight:700;line-height:22px}
 #stage{padding-top:0}#logo{margin-top:20px}#lang{margin-top:20px}#cap{margin-top:20px}#mute{margin-top:20px}#rs{margin-top:20px}
@@ -45,13 +43,12 @@ const badge=()=>{let b=$('trial');if(!b){b=document.createElement('div');b.id='t
 /* 本体の画面が描き直されるたびに呼ばれる */
 const draw=c=>{cx=c;badge();if(!c.fin)return;
  $('panel').insertAdjacentHTML('beforeend',`<form id="of" novalidate autocomplete="off"><h2>${T('注文する')}</h2>
-<label>${T('お名前')}<input id="oname" maxlength="16" enterkeyhint="next" placeholder="${T('ニックネームでOK')}" value="${esc(F.name)}" ${err==='name'?'aria-invalid="true" aria-describedby="oer"':''}>${err==='name'?`<p class="er" id="oer" role="alert">${T('お名前を入れてください')}</p>`:''}</label>
-<label>${T('店内の合言葉')}<input id="oword" maxlength="20" autocapitalize="off" enterkeyhint="done" placeholder="${T('店内のPOPに書いてあります')}" value="${esc(F.word)}" ${err==='word'?'aria-invalid="true" aria-describedby="oer"':''}>${err==='word'?`<p class="er" id="oer" role="alert">${T('合言葉を入れてください')}</p>`:''}</label>
-<p>${T('試作版では、合言葉は何を入れても進めます。')}</p></form><div id="again2"></div>`);
+<label>${T('お名前')}<input id="oname" maxlength="16" enterkeyhint="done" placeholder="${T('ニックネームでOK')}" value="${esc(F.name)}" ${err==='name'?'aria-invalid="true" aria-describedby="oer"':''}>${err==='name'?`<p class="er" id="oer" role="alert">${T('お名前を入れてください')}</p>`:''}</label>
+</form><div id="again2"></div>`);
  $('again2').append($('again'));$('bar').querySelector('span')?.remove();$('edit').classList.add('sec');
  $('bar').insertAdjacentHTML('beforeend',`<button class="go" id="osend" type="submit" form="of">${T('注文して印刷')}</button>`)};
-document.addEventListener('input',e=>{if(e.target.id==='oname')F.name=e.target.value;if(e.target.id==='oword')F.word=e.target.value});
-document.addEventListener('submit',e=>{if(e.target.id!=='of')return;e.preventDefault();F.name=F.name.trim();F.word=F.word.trim();err=!F.name?'name':!F.word?'word':'';
+document.addEventListener('input',e=>{if(e.target.id==='oname'){F.name=e.target.value;if(err&&F.name.trim()){err='';e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby');$('oer')?.remove()}}});
+document.addEventListener('submit',e=>{if(e.target.id!=='of')return;e.preventDefault();F.name=F.name.trim();err=F.name?'':'name';
  if(err){const y=$('panel').scrollTop;cx.redraw();$('panel').scrollTop=y;const i=$('o'+err);i.focus({preventScroll:true});i.closest('label').scrollIntoView({block:'center'});return}
  document.activeElement?.blur();open_(next())});
 /* 番号は日本時間の日ごとに001から(試作版では、この端末の中だけで数える) */
