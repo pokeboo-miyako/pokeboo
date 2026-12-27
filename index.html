@@ -13,6 +13,7 @@
 @keyframes float{0%,100%{transform:rotate(-.9deg) translateY(-.6%)}50%{transform:rotate(1.1deg) translateY(.9%)}}
 .logo{position:absolute;left:max(18px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));width:clamp(112px,30vw,250px);animation:pop .7s .55s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes pop{from{transform:scale(.4) rotate(-9deg);opacity:0}}
+#lang{left:max(18px,env(safe-area-inset-left));top:calc(max(20px,env(safe-area-inset-top)) + clamp(112px,30vw,250px)*.31 + 12px);min-height:38px;padding-inline:10px;font-size:14px}
 .copy{position:absolute;left:22px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));right:22px}
 h1{margin:0 0 18px;font-size:clamp(38px,min(11.6vw,7.4svh),92px);line-height:1.17;font-weight:900;text-shadow:0 2px 16px #02414bcc,0 1px 3px #02414b99}
 h1 span{display:block;overflow:hidden;padding:.03em .1em .08em 0}h1 i{display:block;font-style:normal;animation:up .8s cubic-bezier(.16,.9,.3,1) both}h1 span:nth-child(1) i{animation-delay:.75s}h1 span:nth-child(2) i{animation-delay:.87s}h1 span:nth-child(3) i{animation-delay:.99s;color:#fff3a6}
@@ -26,16 +27,18 @@ ol{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:
 li{display:grid;grid-template-columns:54px 1fr;padding:18px 0;border-top:2px solid #ffffff59;align-items:start}li b{font-size:42px;line-height:1;font-weight:900;color:#fff3a6}li strong{display:block;font-size:21px;font-weight:900;line-height:1.35}li p{margin:4px 0 0;font-size:16px;line-height:1.65}
 .end{display:flex;flex-wrap:wrap;gap:20px 30px;align-items:center}.end a:not(.go){color:#fff;font-size:17px;padding:12px 0;text-underline-offset:5px}
 .in li,.in h2{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.16,.9,.3,1)}.in .on{opacity:1;transform:none}
-@media(min-width:760px) and (min-aspect-ratio:1/1){.bowl{width:min(62vw,76svh);right:-2vw}.copy{left:5vw;bottom:12svh}.logo{left:5vw;top:5svh;width:clamp(170px,19vw,280px)}h1{font-size:clamp(48px,min(6.4vw,12svh),104px)}}
+@media(min-width:760px) and (min-aspect-ratio:1/1){.bowl{width:min(62vw,76svh);right:-2vw}.copy{left:5vw;bottom:12svh}.logo{left:5vw;top:5svh;width:clamp(170px,19vw,280px)}#lang{left:5vw;top:calc(5svh + clamp(170px,19vw,280px)*.31 + 14px)}h1{font-size:clamp(48px,min(6.4vw,12svh),104px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="sea" aria-hidden="true"></canvas>
-<main><section class="hero"><div class="bowl" id="bowl"><div><img src="bowl.webp" width="1100" height="1441" alt="とびこ、カニマヨ、えだ豆がのったポキボウル「アロハ」"></div></div>
+<main><section class="hero"><div class="bowl" id="bowl"><div><img src="bowl.webp" width="1100" height="1441" data-alt alt="とびこ、カニマヨ、えだ豆がのったポキボウル「アロハ」"></div></div>
 <img class="logo" src="logo.svg" alt="POKEBOO">
-<div class="copy"><h1><span><i>自分だけの</i></span><span><i>ボウルを</i></span><span><i>つくろう！</i></span></h1><a class="go" href="make/">ボウルをつくる<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H16M10.500 4 16.500 10 10.500 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
-<section class="how" id="how"><div><h2>スマホで選んで、<br>見た目と金額がわかる。</h2>
-<ol><li><b>1</b><div><strong>サイズとごはん</strong><p>S・M・Lと、白米か玄米。</p></div></li><li><b>2</b><div><strong>魚</strong><p>マグロ、サーモン、タコ、厚揚げ豆腐。組み合わせは自由。</p></div></li><li><b>3</b><div><strong>ソース</strong><p>6種類から1つ。魚と和えて、ごはんに盛り付けます。</p></div></li><li><b>4</b><div><strong>トッピング</strong><p>宮古島特産の海ぶどう、もずくキムチ、なまり節マヨも。</p></div></li></ol>
-<div class="end"><a class="go" href="make/">ボウルをつくる<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H16M10.500 4 16.500 10 10.500 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://www.instagram.com/pokeboo.miyako/">Instagram @pokeboo.miyako</a></div></div></section></main>
+<label id="lang"></label>
+<div class="copy"><h1><span><i data-t>自分だけの</i></span><span><i data-t>ボウルを</i></span><span><i data-t>つくろう！</i></span></h1><a class="go" href="make/"><span data-t>ボウルをつくる</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H16M10.500 4 16.500 10 10.500 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
+<section class="how" id="how"><div><h2 data-t>スマホで選んで、<br>見た目と金額がわかる。</h2>
+<ol><li><b>1</b><div><strong data-t>サイズとごはん</strong><p data-t>S・M・Lと、白米か玄米。</p></div></li><li><b>2</b><div><strong data-t>魚</strong><p data-t>マグロ、サーモン、タコ、厚揚げ豆腐。組み合わせは自由。</p></div></li><li><b>3</b><div><strong data-t>ソース</strong><p data-t>6種類から1つ。魚と和えて、ごはんに盛り付けます。</p></div></li><li><b>4</b><div><strong data-t>トッピング</strong><p data-t>宮古島特産の海ぶどう、もずくキムチ、なまり節マヨも。</p></div></li></ol>
+<div class="end"><a class="go" href="make/"><span data-t>ボウルをつくる</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H16M10.500 4 16.500 10 10.500 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://www.instagram.com/pokeboo.miyako/">Instagram @pokeboo.miyako</a></div></div></section></main>
+<script src="lang.js?v=1c489b75"></script><script>if(window.Lang){const t=document.title;Lang.on(()=>document.title=Lang.T(t));Lang.mount(document.getElementById("lang"));Lang.apply()}</script>
 <script>
 (()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,bowl=document.getElementById('bowl'),how=document.getElementById('how');
 /* スクロールで出てくる文字と、ボウルの動き */
