@@ -7,6 +7,7 @@ Object.assign(L.D,{
 '絵と量はイメージです。':['Look and amounts are for illustration.','그림과 양은 실제와 다를 수 있습니다.','图像和份量仅供参考。','圖像和份量僅供參考。'],
 '注文する':['Place your order','주문하기','下单','下單'],
 'お名前':['Your name','이름','姓名','姓名'],'ニックネームでOK':['A nickname is fine','닉네임도 괜찮아요','可以用昵称','可以用暱稱'],
+'作ったボウルの絵':['Picture of your bowl','만든 볼 그림','您制作的碗的图画','您製作的碗的圖畫'],
 'お名前を入れてください':['Please enter your name','이름을 입력하세요','请输入姓名','請輸入姓名'],
 '注文して印刷':['Order & print','주문하고 인쇄','下单并打印','下單並列印'],
 '注文番号':['Order number','주문 번호','订单号','訂單編號'],'お会計はレジでお願いします。':['Please pay at the register.','계산은 계산대에서 부탁드립니다.','请到收银台付款。','請到櫃檯付款。'],
@@ -35,7 +36,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .pp table{width:100%;border-collapse:collapse}.pp td{padding:5px 0;vertical-align:top}.pp td:first-child{width:88px;font-size:14px;padding-top:9px;white-space:nowrap}.pp td+td{font-size:22px;font-weight:900;line-height:1.3}.pp td+td div{display:flex;justify-content:space-between;gap:8px}.pp td small{font-size:15px;font-weight:700}
 .pp .x{background:#000;color:#fff;padding:0 7px;white-space:nowrap;flex:none;align-self:flex-start}@media(max-width:400px){.pp{padding-inline:14px}.pp td+td{font-size:20px}.pp td:first-child{width:78px;font-size:13px}}.pp .al{border:2px solid #000;height:84px;padding:5px 8px;font-size:14px}.pp .sum{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:900;margin-top:12px}.pp .sum u{text-decoration:none;border:3px solid #000;font-size:18px;padding:1px 9px}
 .pp .lg{display:block;width:210px;margin:0 auto 6px}.pp.sv td+td{font-size:16px;font-weight:700;line-height:1.45}.pp.sv td{padding:3px 0}.pp.sv td:first-child{padding-top:4px;white-space:normal;padding-right:8px}#slip [lang=ja]{font-family:"M PLUS 1","Hiragino Sans","Noto Sans JP",sans-serif}
-.pp .qr{width:132px;height:132px;border:2px dashed #000;margin:10px auto 0;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.4}
+.pp .pic{display:block;width:100%;height:auto;margin:6px 0 4px}.pp .pic[hidden]{display:none}.pp .qr{width:132px;height:132px;border:2px dashed #000;margin:10px auto 0;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.4}
 #slip .bt{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}#slip .bt .go.sec{background:#fff;color:#1c1512;border-color:#1c1512}
 @media(min-width:820px){#of{max-width:460px}}
 </style>`);
@@ -56,6 +57,9 @@ const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(ne
 const next=()=>{const d=day();let n=1;try{const o=JSON.parse(localStorage.getItem('pokeboo-order-trial'));if(o?.d===d)n=o.n+1;localStorage.setItem('pokeboo-order-trial',JSON.stringify({d,n}))}catch{}return String(n).padStart(3,'0')};
 const when=l=>new Intl.DateTimeFormat(l,{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date);
 const LN={ja:'',en:'英語',ko:'韓国語',zh:'中国語（簡体字）',tw:'中国語（繁体字）'},LC={ja:'ja-JP',en:'en-GB',ko:'ko-KR',zh:'zh-CN',tw:'zh-TW'};
+/* 記念用の伝票に載せる、完成したボウルの絵(カラー) */
+const PW=1024,PH=800;
+const picture=async()=>{try{const c=cx.shot(PW,PH);if(c)return c.toDataURL('image/png');const u='data:image/svg+xml,'+encodeURIComponent(cx.art()),m=new Image;m.src=u;await m.decode();return u}catch(e){console.warn(e);return''}};
 function open_(no){const{s,c,MENU,ja}=cx,by=(k,id)=>MENU[k].find(x=>x.id===id),J=(k,id)=>esc(ja(by(k,id)));
  const so=by('sauce',s.sauce),G=[];s.tops.forEach(t=>{const g=G.find(x=>x.id===t.id);g?g.n++:G.push({id:t.id,n:1})});
  const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,nm=esc(F.name);
@@ -64,14 +68,14 @@ function open_(no){const{s,c,MENU,ja}=cx,by=(k,id)=>MENU[k].find(x=>x.id===id),J
 ${row('サイズ',`${s.size} <small>ごはん・魚 各${c.z.g}g</small>`)}${row('ごはん',J('rice',s.rice))}${row('魚',s.fish.map(f=>`<div>${J('fish',f)}</div>`).join(''))}${row('ソース',J('sauce',s.sauce))}${row('薬味',so.noYaku?'<small>なし（選択のないソース）</small>':MENU.yaku.map(y=>`<div><span>${J('yaku',y.id)}</span>${s.yaku.includes(y.id)?'<span>あり</span>':'<span class="x">抜き</span>'}</div>`).join(''))}${row('トッピング',G.map(g=>`<div><span>□ ${J('tops',g.id)}</span>${g.n>1?`<span class="x">×${g.n}</span>`:''}</div>`).join('')||'なし')}</table><hr>
 <div class="al">アレルギー（口頭で確認して記入）</div><div class="sum"><span>合計 ${yen(c.total)}</span><u>未払い</u></div></section>`;
  const N=x=>esc(x.name),sep=T('・');
- const sv=`<section class="pp sv" aria-label="記念用の伝票"><svg class="lg" viewBox="5 34 1282 397" role="img" aria-label="POKEBOO">${$('logo').innerHTML}</svg><div class="c">${T('宮古島・伊良部島のポキ専門店')}</div><hr><div class="nm">${T('{0}さんのボウル',nm)}</div><div class="c" style="margin-top:4px">${when(LC[L.cur])}<br>${T('注文番号')} ${no}</div><hr><table>
+ const sv=`<section class="pp sv" aria-label="記念用の伝票"><svg class="lg" viewBox="5 34 1282 397" role="img" aria-label="POKEBOO">${$('logo').innerHTML}</svg><div class="c">${T('宮古島・伊良部島のポキ専門店')}</div><hr><div class="nm">${T('{0}さんのボウル',nm)}</div><img class="pic" width="${PW}" height="${PH}" alt="${T('作ったボウルの絵')}" hidden><div class="c" style="margin-top:4px">${when(LC[L.cur])}<br>${T('注文番号')} ${no}</div><hr><table>
 ${row(T('サイズ'),s.size)}${row(T('ごはん'),N(by('rice',s.rice)))}${row(T('魚'),s.fish.map(f=>N(by('fish',f))).join(sep))}${row(T('ソース'),N(so))}${so.noYaku?'':row(T('薬味'),MENU.yaku.filter(y=>s.yaku.includes(y.id)).map(N).join(sep)||T('なし'))}${row(T('トッピング'),G.map(g=>N(by('tops',g.id))+(g.n>1?' ×'+g.n:'')).join('<br>')||T('なし'))}</table><hr>
 <div class="c" style="font-size:18px;font-weight:900">${T('ご来店ありがとうございました！')}</div><div class="c">${T('また宮古島で会いましょう')}</div><hr><div class="c">${T('ご感想をお聞かせください')}</div><div class="qr" lang="ja">口コミQRが<br>ここに入ります</div></section>`;
  const o=document.createElement('div');o.id='slip';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','sh');
  o.innerHTML=`<div class="tr">${T('試作版：注文は送られません')}</div><div class="wrap"><h2 id="sh" lang="ja" tabindex="-1" style="outline:0">お客さんのスマホに出る画面</h2><div class="me"><p>${T('注文番号')}</p><b>${no}</b><p>${nm}</p><p>${T('お会計はレジでお願いします。')}</p></div>
 <div class="two"><div><h2 lang="ja">厨房用の伝票</h2><p class="nt" lang="ja">お客さんが外国語で注文しても、日本語で出ます。</p>${kit}</div><div><h2 lang="ja">記念用の伝票</h2><p class="nt" lang="ja">お客さんが選んだ言葉で出ます。</p>${sv}</div></div>
 <div class="bt"><button class="go sec" id="oback" lang="ja">注文画面に戻る</button></div></div>`;
- document.body.append(o);$('app').inert=true;$('sh').focus();
+ document.body.append(o);$('app').inert=true;$('sh').focus();picture().then(u=>{const m=o.querySelector('.pic');if(u){m.src=u;m.hidden=false}else m.remove()});
  const close=()=>{o.remove();$('app').inert=false;removeEventListener('keydown',k);$('osend')?.focus({preventScroll:true})},k=e=>{if(e.key==='Escape')close()};addEventListener('keydown',k);$('oback').onclick=close}
 window.Order={draw};
 }
